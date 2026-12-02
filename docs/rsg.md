@@ -19,18 +19,19 @@ and precomputed meta-actions. For video without motion data, use
 
 ## Installation
 
-Run commands from the repository root. For PAI preparation and streaming generation:
+Run commands from the repository root. For generation from already prepared inputs:
 
 ```bash
-python -m pip install '.[pipeline,streaming]'
+python -m pip install '.[streaming]'
 ```
 
-PAI preparation also requires the pinned trajdata adapter, installed separately from
-`requirements-trajdata.txt`. Use the
-[keyframe CoC guide](keyframe_coc.md#dependencies-build-image-from-dockerfile) for the
-dataset/Docker environment. If inputs are already prepared, `.[streaming]` is sufficient.
-Install FFmpeg/ffprobe for real video preparation. Hosted inference uses your own API key;
-these workflows do not require a separate perception-model service or checkpoint.
+Raw PAI preparation requires the complete locked runtime and pinned trajdata adapter;
+extras alone are insufficient. Follow the full native installation sequence or Docker
+setup in the [keyframe CoC guide](keyframe_coc.md#dependencies-build-image-from-dockerfile).
+Both sensor and camera-only generation need the
+[system video libraries](packaging.md#install-and-build), including FFmpeg/ffprobe.
+Hosted inference uses your own API key; these workflows do not require a separate
+perception-model service or checkpoint.
 
 Copy the packaged configurations into a writable local directory:
 
@@ -172,7 +173,10 @@ traces for internal inspection. A completed run indicates execution success, not
 annotation accuracy.
 
 The public exporter writes `labels_cot_intervals.parquet` and CSV for annotation-tool
-interchange. Both formats require successful generation; preserve the full run for recovery.
+interchange. Parquet retains only UI-vocabulary tags; annotation JSON retains all tags.
+The UI contract rejects adjacent intervals with identical CoC text and projected tags;
+use annotation JSON to retain those distinct graph intervals. Both exports require
+successful generation; preserve the full run for recovery.
 
 | Symptom                                 | Action                                                                                          |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------- |

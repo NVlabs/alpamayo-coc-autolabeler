@@ -34,8 +34,9 @@ sudo apt-get update
 sudo apt-get install ffmpeg libgl1 libglib2.0-0
 ```
 
-The Dockerfile already supplies these prerequisites. The lightweight planning API does not
-need them.
+The Dockerfile installs FFmpeg, and the qualified image passes the video/OpenCV smoke
+checks. Native installations must provide the listed libraries. The lightweight planning
+API does not need them.
 
 To build a wheel and source archive from the repository root:
 
@@ -60,15 +61,19 @@ configure the `coc-autolabeling` PyPI project's GitHub Trusted Publisher for own
 repository `alpamayo-coc-autolabeler`, workflow `publish-to-pypi.yml`, and environment
 `pypi`. Configure that GitHub environment to require a maintainer's approval.
 
-Create a tag matching the package version, such as `v2.0.0`, and publish its GitHub
-release. The workflow builds and checks both archives, runs the lightweight API and
-distribution tests, then publishes the built artifacts after environment approval.
+Move the release's changelog entries into the matching version section and set its
+publication date. Tag that approved, merged commit with the package version, such as
+`v2.0.0`, and publish its GitHub release. The workflow builds and checks both archives,
+runs the lightweight API and distribution tests, then publishes the built artifacts after
+environment approval.
 No permanent PyPI token is required. A mismatch between the tag and package version
 fails before publication.
 
 After publication, verify installation from PyPI in a clean environment. Customers can
 install `coc-autolabeling==2.0.0`, adding `[streaming]` or `[pipeline]` for their workflow.
 Raw PAI loading still needs the separately installed TrajData adapter described above.
+Record the downloaded PyPI wheel and source archive SHA-256s, component source digest,
+and dependency metadata for consumers qualifying a previously shared candidate.
 
 ## Export a source tree
 
