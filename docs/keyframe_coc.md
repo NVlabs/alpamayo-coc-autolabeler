@@ -77,9 +77,21 @@ generation, the following setup is sufficient:
 ## Dependencies (Build Image from Dockerfile)
 
 A standalone image can be built from this repository's `Dockerfile`. It uses Python 3.12
-and the pinned local-Qwen dependency lock. The trajdata tag declares an older protobuf pin
-that conflicts with the locked model runtime, so the image installs that tag separately
-with `--no-deps`. A generic combined extras install does not replace this lock.
+and `requirements-lock.txt` for the model runtime, then installs the same tested PAI
+trajdata fork from `requirements-trajdata.txt`. The `pipeline` extra installs CoC workflow
+libraries; it does not install this dataset adapter. A combined extras install does not
+replace the standalone dependency lock.
+
+When recreating the locked runtime outside Docker, install its dependencies first, then
+run this command from the source checkout:
+
+```bash
+python -m pip install --no-deps -r requirements-trajdata.txt
+```
+
+The pinned fork declares an older protobuf requirement that conflicts with the locked
+model runtime. `--no-deps` preserves that qualified runtime; it is not a substitute for
+installing its dependencies. Use the Dockerfile for a fresh supported environment.
 
 Build:
 

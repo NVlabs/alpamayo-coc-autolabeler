@@ -1130,11 +1130,16 @@ def main(mode: str, out_dir: Path | None = None) -> None:
                 assert json.loads(diagnostics.read_text()) == original
             else:
                 assert not diagnostics.exists()
-        from ..generation.export.publication import write_annotation, write_public_store
+        from ..generation.export.publication import (
+            public_label_issues,
+            write_annotation,
+            write_public_store,
+        )
 
         normalized = deepcopy(records[ids[0]]["result"])
         normalized["timeline"]["intervals"][0]["tags"] = [
             " nav_missing_not_default ",
+            " cause_timing_uncertain ",
             " interesting ",
         ]
         raw = deepcopy(normalized)
@@ -1146,6 +1151,19 @@ def main(mode: str, out_dir: Path | None = None) -> None:
             == "nav_not_default,interesting"
         )
         assert normalized == raw
+        public_row = pq.read_table(
+            base / "normalized-tags/labels_cot_intervals.parquet"
+        ).to_pylist()[0]
+        assert public_label_issues([{**public_row, "tags": "cause_timing_uncertain"}])
+        tagged_record = deepcopy(records[ids[0]])
+        tagged_record["result"] = normalized
+        write_annotation(tagged_record, base / "annotation-tags")
+        assert (
+            json.loads((base / "annotation-tags/annotation.json").read_text())["intervals"][0][
+                "tags"
+            ]
+            == raw["timeline"]["intervals"][0]["tags"]
+        )
 
         for status in ("failed", "not_run"):
             rejected = deepcopy(records[ids[0]])

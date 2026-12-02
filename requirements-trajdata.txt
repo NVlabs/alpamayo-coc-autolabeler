@@ -1,0 +1,3 @@
+# PAI adapter for the locked standalone runtime; install with --no-deps.
+# Git references stay outside package-index dependency metadata.
+trajdata @ git+https://github.com/NVlabs/trajdata.git@coc_autolabeling-1.0.0

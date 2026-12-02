@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+- Export streaming captions with additional diagnostic tags to the UI CSV/Parquet format;
+  retain the complete interval tags in annotation JSON.
+
+### Changed
+
+- Install the pinned PAI trajdata adapter through separate standalone requirements,
+  keeping CoC and RSG wheel dependencies compatible with package indexes.
+
 ## [2.0.0] - 2026-11-12
 
 ### Added

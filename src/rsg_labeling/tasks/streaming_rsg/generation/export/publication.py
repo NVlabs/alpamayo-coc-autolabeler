@@ -17,6 +17,21 @@ import pyarrow.parquet as pq
 from .....infra.artifacts import sync_directory
 from ...schema.contracts import Timeline
 
+# The UI producer and validator share this fixed interchange vocabulary.
+_PUBLIC_LABEL_TAGS = frozenset(
+    {
+        "nominal",
+        "interesting",
+        "challenging",
+        "unsafe",
+        "nav_not_default",
+        "unknown",
+        "egomotion errors",
+        "nav error",
+        "exogenous_action_change",
+    }
+)
+
 
 def _public_tags(tags: str | None) -> tuple[str, ...]:
     """Resolve the interchange vocabulary consistently during validation and writing."""
@@ -72,17 +87,7 @@ def public_label_issues(rows: list[dict], tolerance_us: int = 1000) -> list[str]
         if not isinstance(row["cot"], str) or not row["cot"].strip():
             issues.append(f"empty CoC at {index}")
         tags = _public_tags(row["tags"])
-        unknown = set(tags) - {
-            "nominal",
-            "interesting",
-            "challenging",
-            "unsafe",
-            "nav_not_default",
-            "unknown",
-            "egomotion errors",
-            "nav error",
-            "exogenous_action_change",
-        }
+        unknown = set(tags) - _PUBLIC_LABEL_TAGS
         if unknown:
             issues.append(f"unknown tags at {index}: {sorted(unknown)}")
         if "exogenous_action_change" in tags and (
@@ -172,7 +177,8 @@ def write_public_store(result: dict, out_dir: Path) -> None:
     """Export completed interval bundles in the human tool's Parquet/CSV format.
 
     Refuse unsuccessful generation, invalid interchange rows or existing destinations.
-    Internal review verdicts are not caption-quality gates. Input stores are never modified.
+    Internal review verdicts are not caption-quality gates. Project free-form tags to the
+    UI vocabulary; annotation JSON retains the complete tags. Input stores are never modified.
     """
     if result["status"] not in {"complete", "review_needed"}:
         raise ValueError("cannot export an unsuccessful generation")
@@ -198,7 +204,9 @@ def write_public_store(result: dict, out_dir: Path) -> None:
                 "start_timestamp_seconds": (start - origin) / 1e6,
                 "end_timestamp_seconds": (end - origin) / 1e6,
                 "revision": revision,
-                "tags": ",".join(_public_tags(",".join(item["tags"]))),
+                "tags": ",".join(
+                    tag for tag in _public_tags(",".join(item["tags"])) if tag in _PUBLIC_LABEL_TAGS
+                ),
                 "updated_at": updated,
             }
         )

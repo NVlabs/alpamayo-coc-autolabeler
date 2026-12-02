@@ -87,6 +87,14 @@ def test_distribution_contains_self_contained_rsg_sources(distribution_source, t
             archive.read(next(p for p in archive.namelist() if p.endswith(".dist-info/METADATA")))
         )
         assert metadata["Requires-Python"] == ">=3.11"
+        requirements = metadata.get_all("Requires-Dist")
+        assert all("@" not in requirement for requirement in requirements)
+        assert not any(requirement.startswith("trajdata") for requirement in requirements)
+        wheel_metadata = email.message_from_bytes(
+            archive.read(next(p for p in archive.namelist() if p.endswith(".dist-info/WHEEL")))
+        )
+        assert wheel_metadata["Root-Is-Purelib"] == "true"
+        assert wheel_metadata["Tag"] == "py3-none-any"
         base = {
             x.split(";")[0].split("<")[0].split(">=")[0]
             for x in metadata.get_all("Requires-Dist")
@@ -115,6 +123,9 @@ def test_distribution_contains_self_contained_rsg_sources(distribution_source, t
         archive.extractall(extracted, filter="data")
     standalone = next(extracted.iterdir())
     assert not (standalone / "src/rsg_labeling").is_symlink()
+    assert (standalone / "requirements-trajdata.txt").read_bytes() == (
+        project / "requirements-trajdata.txt"
+    ).read_bytes()
     rebuilt = _build(standalone, "wheel")
     with zipfile.ZipFile(rebuilt) as archive:
         assert archive.read("coc_labeling/_build_info.py") == expected_build_info

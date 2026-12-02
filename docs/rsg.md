@@ -25,8 +25,10 @@ Run commands from the repository root. For PAI preparation and streaming generat
 python -m pip install '.[pipeline,streaming]'
 ```
 
-Use the [keyframe CoC guide](keyframe_coc.md#dependencies-build-image-from-dockerfile) for
-the dataset/Docker environment. If inputs are already prepared, `.[streaming]` is sufficient.
+PAI preparation also requires the pinned trajdata adapter, installed separately from
+`requirements-trajdata.txt`. Use the
+[keyframe CoC guide](keyframe_coc.md#dependencies-build-image-from-dockerfile) for the
+dataset/Docker environment. If inputs are already prepared, `.[streaming]` is sufficient.
 Install FFmpeg/ffprobe for real video preparation. Hosted inference uses your own API key;
 these workflows do not require a separate perception-model service or checkpoint.
 
