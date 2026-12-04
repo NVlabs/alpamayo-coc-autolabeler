@@ -31,7 +31,6 @@ pipeline = [
   "torch",
   "tqdm",
   "opencv-python",
-  "trajdata @ git+https://github.com/NVlabs/trajdata.git@coc_autolabeling-1.0.0",
 ]
 streaming = [
   "pyarrow",

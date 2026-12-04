@@ -38,13 +38,15 @@ python -m pip install .
 The lightweight planning core installs NumPy, pandas and Pydantic. Add the dependencies
 for the workflow you need:
 
-| Extra          | Purpose                                                                                             |
-| -------------- | --------------------------------------------------------------------------------------------------- |
-| `.[pipeline]`  | Standalone dataset preparation and keyframe CoC labeling.                                           |
-| `.[streaming]` | Streaming RSG generation from prepared inputs. PAI preparation also needs the dataset dependencies. |
-| `.[qwen]`      | Local Qwen inference; supplements a workflow installation.                                          |
+| Extra          | Purpose                                                                                                           |
+| -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `.[pipeline]`  | Standalone CoC libraries; PAI also needs the separate trajdata adapter.                                           |
+| `.[streaming]` | Streaming RSG generation from prepared inputs; raw PAI preparation needs the locked runtime and separate adapter. |
+| `.[qwen]`      | Local Qwen inference; supplements a workflow installation.                                                        |
 
-The base install does not include Torch or trajdata. The planning core is tested on
+The base install does not include Torch or trajdata. PAI dataset workflows install the
+pinned trajdata adapter separately through the documented standalone setup.
+The planning core is tested on
 Python 3.13; the standalone dataset/VLM environment uses Python 3.12 and its documented
 Docker dependency lock. See the [keyframe guide](docs/keyframe_coc.md#dependencies-build-image-from-dockerfile)
 for that setup and the [packaging guide](docs/packaging.md) for source exports, builds and

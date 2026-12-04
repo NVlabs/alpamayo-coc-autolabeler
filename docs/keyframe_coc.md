@@ -77,9 +77,40 @@ generation, the following setup is sufficient:
 ## Dependencies (Build Image from Dockerfile)
 
 A standalone image can be built from this repository's `Dockerfile`. It uses Python 3.12
-and the pinned local-Qwen dependency lock. The trajdata tag declares an older protobuf pin
-that conflicts with the locked model runtime, so the image installs that tag separately
-with `--no-deps`. A generic combined extras install does not replace this lock.
+and `requirements-lock.txt` for the model runtime, then installs the same tested PAI
+trajdata fork from `requirements-trajdata.txt`. The `pipeline` extra installs CoC workflow
+libraries; it does not install this dataset adapter. A combined extras install does not
+replace the standalone dependency lock.
+
+To recreate the Dockerfile's Python runtime outside Docker, use Python 3.12 and install
+the [system video libraries](packaging.md#install-and-build) first. From the matching source
+checkout or source archive, run the complete sequence:
+
+```bash
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install \
+  --index-url https://download.pytorch.org/whl/cu128 \
+  --extra-index-url https://pypi.org/simple \
+  -r requirements-lock.txt
+python -m pip install --no-deps -r requirements-trajdata.txt
+python -m pip install --no-deps -e .
+```
+
+The pinned fork declares an older protobuf requirement that conflicts with the locked
+model runtime. `--no-deps` preserves that qualified runtime; it is not a substitute for
+installing its dependencies. The lock includes the adapter's supporting libraries; the
+workflow extras alone do not. Use the Dockerfile for the tested standalone environment.
+
+Wheel installations do not include these standalone requirements files; obtain them from
+the matching source archive or checkout. In an environment that already supplies their
+dependencies, the adapter can also be installed directly with the same pin:
+
+```bash
+python -m pip install --no-deps \
+  'trajdata @ git+https://github.com/NVlabs/trajdata.git@coc_autolabeling-1.0.0'
+```
 
 Build:
 

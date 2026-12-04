@@ -10,7 +10,8 @@ for installation, source export and supported environments.
   [component instructions](src/rsg_labeling/AGENTS.md) and [PAI guide](docs/rsg.md).
   For an optional offline check, use the [smoke test](docs/packaging.md#offline-smoke-test).
 - The lightweight core must import and plan without dataset, GPU or model clients.
-  Optional `pipeline`, `streaming` and `qwen` extras own their workflow dependencies.
+  Optional `pipeline`, `streaming` and `qwen` extras provide workflow libraries. Raw PAI
+  loading also requires the separate trajdata adapter and locked standalone dependencies.
 - Keep credentials, data, output artifacts and local budget configuration outside tracked
   files. Honor existing owner-approved envelopes; do not invent approval, increase limits,
   clear unknown charges or retry an exhausted credential.

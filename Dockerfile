@@ -34,7 +34,7 @@ RUN uv python install 3.12.11 \
     && uv venv --python 3.12.11 --seed /opt/venv
 ENV PATH="/opt/venv/bin:${PATH}"
 
-COPY requirements-lock.txt /tmp/requirements-lock.txt
+COPY requirements-lock.txt requirements-trajdata.txt /tmp/
 
 RUN pip install --upgrade pip
 # The trajdata ref declares protobuf==3.19.4, while the locked
@@ -44,8 +44,7 @@ RUN pip install --no-cache-dir \
     --index-url https://download.pytorch.org/whl/cu128 \
     --extra-index-url https://pypi.org/simple \
     -r /tmp/requirements-lock.txt
-RUN pip install --no-cache-dir --no-deps \
-    "trajdata @ git+https://github.com/NVlabs/trajdata.git@coc_autolabeling-1.0.0"
+RUN pip install --no-cache-dir --no-deps -r /tmp/requirements-trajdata.txt
 
 COPY . ${PROJECT_DIR}
 WORKDIR ${PROJECT_DIR}

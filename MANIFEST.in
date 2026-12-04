@@ -1,4 +1,4 @@
-include conftest.py LICENSE SECURITY.md README.md CHANGELOG.md Dockerfile requirements-lock.txt
+include conftest.py LICENSE SECURITY.md README.md CHANGELOG.md Dockerfile requirements-lock.txt requirements-trajdata.txt
 graft src
 graft docs
 graft tests

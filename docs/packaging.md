@@ -7,6 +7,7 @@ keyframe workflow with their own media, inference and storage.
 ## Table of Contents
 
 - [Install and build](#install-and-build)
+- [Publish a release](#publish-a-release)
 - [Export a source tree](#export-a-source-tree)
 - [Source boundaries and build identity](#source-boundaries-and-build-identity)
 - [Validation](#validation)
@@ -16,21 +17,63 @@ keyframe workflow with their own media, inference and storage.
 ## Install and build
 
 Python 3.11 or newer is required. Install the lightweight planning API with `pip install .`,
-`.[pipeline]` for standalone labeling, or `.[streaming]` for generation from prepared RSG
-inputs. PAI input preparation also uses the standalone dataset dependencies. Add `.[qwen]`
+`.[pipeline]` for standalone CoC libraries, or `.[streaming]` for generation from prepared
+RSG inputs. PAI preparation and standalone dataset loading also require the pinned trajdata
+adapter from `requirements-trajdata.txt`; the extras do not install it. See the
+[standalone setup](keyframe_coc.md#dependencies-build-image-from-dockerfile). Add `.[qwen]`
 to a workflow installation for local Qwen inference. See the
 [installation guide](../README.md#installation-and-packaging) for the dependency contract
 and standalone Docker lock.
 
+Native `pipeline` and `streaming` installations also need system video libraries; a Python
+wheel does not provide them. Install FFmpeg (including `ffprobe`), OpenGL and GLib through
+your operating system. For example, on Ubuntu 22.04:
+
+```bash
+sudo apt-get update
+sudo apt-get install ffmpeg libgl1 libglib2.0-0
+```
+
+The Dockerfile installs FFmpeg, and the qualified image passes the video/OpenCV smoke
+checks. Native installations must provide the listed libraries. The lightweight planning
+API does not need them.
+
 To build a wheel and source archive from the repository root:
 
 ```bash
-python -m pip install '.[dev]'
+python -m pip install '.[dev]' twine
 python -m build
+python -m twine check --strict dist/*
 ```
 
 The source archive and wheel contain self-contained `rsg_labeling` files. No parent
 repository, private source revision or code-review identifier is required.
+
+Wheel dependency metadata contains index-resolvable requirements, including for optional
+extras. The standalone Git pin stays in `requirements-trajdata.txt`, which is included in
+the source archive and used by the Dockerfile. Building and checking artifacts does not
+publish them; package-index publication is a separate maintainer action.
+
+## Publish a release
+
+Maintainers publish from an approved, merged GitHub commit. Before the first release,
+configure the `coc-autolabeling` PyPI project's GitHub Trusted Publisher for owner `NVlabs`,
+repository `alpamayo-coc-autolabeler`, workflow `publish-to-pypi.yml`, and environment
+`pypi`. Configure that GitHub environment to require a maintainer's approval.
+
+Move the release's changelog entries into the matching version section and set its
+publication date. Tag that approved, merged commit with the package version, such as
+`v2.0.0`, and publish its GitHub release. The workflow builds and checks both archives,
+runs the lightweight API and distribution tests, then publishes the built artifacts after
+environment approval.
+No permanent PyPI token is required. A mismatch between the tag and package version
+fails before publication.
+
+After publication, verify installation from PyPI in a clean environment. Customers can
+install `coc-autolabeling==2.0.0`, adding `[streaming]` or `[pipeline]` for their workflow.
+Raw PAI loading still needs the separately installed TrajData adapter described above.
+Record the downloaded PyPI wheel and source archive SHA-256s, component source digest,
+and dependency metadata for consumers qualifying a previously shared candidate.
 
 ## Export a source tree
 
